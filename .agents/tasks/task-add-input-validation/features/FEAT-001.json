@@ -2,7 +2,7 @@
   "id": "FEAT-001",
   "type": "feat",
   "description": "Add input validation to all Lambda API handlers, returning proper 4xx error responses for malformed requests, and write comprehensive unit tests for all validation rules using Jest",
-  "status": "in_progress",
+  "status": "completed",
   "steps": [
     "Step 1: Update sam/package.json to add jest configuration for ES modules (.mjs files). Add jest config with transform settings for ES modules, and update the test script. Add any needed devDependencies like @jest/globals or babel-jest if needed for ESM support.",
     "Step 2: Add input validation to sam/src/handlers/getToken/app.mjs - validate that event.body exists and is valid JSON, that body.username exists and is a non-empty string. Return 400 with JSON error body {message: '...'} if validation fails.",
@@ -33,5 +33,5 @@
     "Run 'cd /projects/sandbox/serverless-tasks-webapp/sam && npm install && npm test' and confirm all tests pass with no failures"
   ],
   "blocked_reason": null,
-  "findings": ""
+  "findings": "Jest v29 used instead of v26 for proper ESM support with unstable_mockModule. Added @aws-sdk/client-dynamodb, @aws-sdk/lib-dynamodb, @aws-sdk/client-s3, @aws-sdk/s3-request-presigner, njwt, and uuid as devDependencies at root sam/ level so Jest can resolve modules for mocking. jest-haste-map shows 'Haste module naming collision' warnings due to multiple package.json files with name 'tasks-api' but this does not affect test execution. NODE_OPTIONS env var in workspace preloads a proxy-bootstrap script that must be unset before running npm commands."
 }
