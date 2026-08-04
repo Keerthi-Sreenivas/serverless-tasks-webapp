@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Task Card — Design Reference</title>
+
+  <!--
+    Pixel-accurate reproduction of the task card rendered in
+    webapp/src/views/Home.vue (v-for over `tasks`).
+
+    All styles below are the EXACT Bootstrap 4.1.3 default values used by the
+    live app (loaded from https://stackpath.bootstrapcdn.com/bootstrap/4.1.3/).
+    They are inlined here so the card renders faithfully with NO network access.
+
+    TO GENERATE THE FIGMA COMPONENT (run this in your OWN browser, which has
+    internet access to mcp.figma.com):
+      1. Open this file locally, OR serve it (e.g. `npx http-server design -p 3000`).
+      2. From an environment with internet, call the Figma MCP `generate_figma_design`
+         tool with your target fileKey, follow its local-capture instructions, and
+         open this page with the provided `#figmacapture=...` hash URL.
+    The capture.js script tag at the bottom activates only when that hash is present;
+    it is harmless (and inert) during normal viewing.
+  -->
+  <style>
+    /* ---- Reboot ---- */
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      /* Font stack from App.vue body override */
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen,
+        Ubuntu, Cantarell, "Open Sans", "Helvetica Neue", sans-serif;
+      font-size: 1rem;      /* 16px */
+      font-weight: 400;
+      line-height: 1.5;
+      color: #212529;
+      text-align: left;
+      background-color: #e9ecef; /* neutral canvas so the white card reads clearly */
+      padding: 2.5rem 1rem;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 0;
+      margin-bottom: 0.5rem;
+      font-weight: 500;
+      line-height: 1.2;
+    }
+    h5 { font-size: 1.25rem; }   /* 20px */
+    p { margin-top: 0; margin-bottom: 1rem; }
+    small { font-size: 80%; font-weight: 400; }  /* 12.8px */
+    button {
+      margin: 0;
+      font-family: inherit;
+      font-size: inherit;
+      line-height: inherit;
+      cursor: pointer;
+    }
+
+    /* ---- Layout helpers used by Home.vue ---- */
+    .container {
+      width: 100%;
+      max-width: 540px;   /* Bootstrap sm container; keeps the card component-sized */
+      padding-right: 15px;
+      padding-left: 15px;
+      margin-right: auto;
+      margin-left: auto;
+    }
+    .bg-light { background-color: #f8f9fa !important; }
+    .p-3 { padding: 1rem !important; }
+    .mt-4 { margin-top: 1.5rem !important; }
+    .mb-1 { margin-bottom: 0.25rem !important; }
+    .mb-2 { margin-bottom: 0.5rem !important; }
+    .mr-1 { margin-right: 0.25rem !important; }
+    .float-left { float: left !important; }
+    .float-right { float: right !important; }
+
+    /* ---- Card ---- */
+    .card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      word-wrap: break-word;
+      background-color: #fff;
+      background-clip: border-box;
+      border: 1px solid rgba(0, 0, 0, 0.125);
+      border-radius: 0.25rem;   /* 4px */
+    }
+    .card-body { flex: 1 1 auto; padding: 1.25rem; }  /* 20px */
+    .card-title { margin-bottom: 0.75rem; }           /* 12px */
+    .card-text:last-child { margin-bottom: 0; }
+    .w-100 { width: 100% !important; }
+
+    /* ---- Buttons ---- */
+    .btn {
+      display: inline-block;
+      font-weight: 400;
+      text-align: center;
+      white-space: nowrap;
+      vertical-align: middle;
+      user-select: none;
+      border: 1px solid transparent;
+      padding: 0.375rem 0.75rem;   /* 6px 12px */
+      font-size: 1rem;
+      line-height: 1.5;
+      border-radius: 0.25rem;      /* 4px */
+      transition: color .15s ease-in-out, background-color .15s ease-in-out,
+        border-color .15s ease-in-out, box-shadow .15s ease-in-out;
+    }
+    .btn-outline-secondary {
+      color: #6c757d;
+      background-color: transparent;
+      background-image: none;
+      border-color: #6c757d;
+    }
+    .btn-outline-secondary:hover {
+      color: #fff;
+      background-color: #6c757d;
+      border-color: #6c757d;
+    }
+    .btn-sm {
+      padding: 0.25rem 0.5rem;     /* 4px 8px */
+      font-size: 0.875rem;         /* 14px */
+      line-height: 1.5;
+      border-radius: 0.2rem;       /* 3.2px */
+    }
+
+    /* ---- Progress ---- */
+    .progress {
+      display: flex;
+      height: 1rem;                /* 16px */
+      overflow: hidden;
+      font-size: 0.75rem;          /* 12px */
+      background-color: #e9ecef;
+      border-radius: 0.25rem;      /* 4px */
+      margin-bottom: 1rem;
+    }
+    .progress-bar {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      color: #fff;
+      text-align: center;
+      white-space: nowrap;
+      background-color: #007bff;
+      transition: width 0.6s ease;
+    }
+    .progress-bar-striped {
+      background-image: linear-gradient(45deg, rgba(255, 255, 255, 0.15) 25%,
+        transparent 25%, transparent 50%, rgba(255, 255, 255, 0.15) 50%,
+        rgba(255, 255, 255, 0.15) 75%, transparent 75%, transparent);
+      background-size: 1rem 1rem;
+    }
+    .progress-bar-animated { animation: progress-bar-stripes 1s linear infinite; }
+    @keyframes progress-bar-stripes {
+      from { background-position: 1rem 0; }
+      to { background-position: 0 0; }
+    }
+
+    /* ---- Badge ---- */
+    .badge {
+      display: inline-block;
+      padding: 0.25em 0.4em;
+      font-size: 75%;              /* ~12px */
+      font-weight: 700;
+      line-height: 1;
+      text-align: center;
+      white-space: nowrap;
+      vertical-align: baseline;
+      border-radius: 0.25rem;      /* 4px */
+    }
+    .badge-info { color: #fff; background-color: #17a2b8; }
+
+    /* ---- Text color utility ---- */
+    .text-secondary { color: #6c757d !important; }
+  </style>
+</head>
+<body>
+  <!-- Mirrors the per-task markup inside Home.vue's v-for="item in tasks" -->
+  <div class="container bg-light p-3">
+    <div class="card w-100">
+      <div class="card-body">
+        <button class="btn btn-outline-secondary float-right">Delete</button>
+        <h5 class="card-title">Set up project repository</h5>
+        <small class="text-secondary">Created: 2026-08-01T09:14:00Z</small>
+        <small class="text-secondary">&nbsp;/&nbsp;Due: 2026-08-15</small>
+        <p class="card-text">
+          Initialize the repo, add SAM template and CI config, and write a README
+          so the team can start committing against the serverless backend.
+        </p>
+        <div class="progress">
+          <div
+            class="progress-bar progress-bar-striped progress-bar-animated"
+            role="progressbar"
+            style="width: 100%"
+          >
+            Detecting labels...
+          </div>
+        </div>
+        <div class="text-secondary mb-2">1 attachment</div>
+        <small class="text-secondary">Detected labels:</small>
+        <div><span class="badge badge-info float-left mr-1 mb-1">backend</span></div>
+        <div><span class="badge badge-info float-left mr-1 mb-1">setup</span></div>
+        <div><span class="badge badge-info float-left mr-1 mb-1">priority</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Figma html-to-design capture hook: inert unless opened with a #figmacapture=... hash -->
+  <script src="https://mcp.figma.com/mcp/html-to-design/capture.js" async></script>
+</body>
+</html>
