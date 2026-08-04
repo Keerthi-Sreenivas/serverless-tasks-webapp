@@ -8,6 +8,14 @@ const tableName = process.env.TASKS_TABLE;
 export const handler = async (event) => {
   console.info('received:', event);
 
+  if (!event.requestContext || !event.requestContext.authorizer || !event.requestContext.authorizer.principalId) {
+    return {
+      statusCode: 401,
+      headers: { 'Access-Control-Allow-Origin': '*' },
+      body: JSON.stringify({ message: 'Missing user context' })
+    };
+  }
+
   const user = event.requestContext.authorizer.principalId;
   const params = {
     TableName: tableName,

@@ -1,0 +1,7 @@
+{
+  "task_id": "task-add-input-validation",
+  "task_description": "Add input validation to all API endpoints in the serverless tasks webapp. Reject malformed requests with appropriate 4xx status codes and error messages. Write unit tests for each validation rule.",
+  "status": "in_progress",
+  "feature_order": ["FEAT-001"],
+  "blocked_reason": null
+}

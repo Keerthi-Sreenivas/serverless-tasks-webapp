@@ -8,6 +8,22 @@ const tableName = process.env.TASKS_TABLE;
 export const handler = async (event) => {
   console.info('received:', event);
 
+  if (!event.requestContext || !event.requestContext.authorizer || !event.requestContext.authorizer.principalId) {
+    return {
+      statusCode: 401,
+      headers: { 'Access-Control-Allow-Origin': '*' },
+      body: JSON.stringify({ message: 'Missing user context' })
+    };
+  }
+
+  if (!event.pathParameters || !event.pathParameters.id || event.pathParameters.id.trim() === '') {
+    return {
+      statusCode: 400,
+      headers: { 'Access-Control-Allow-Origin': '*' },
+      body: JSON.stringify({ message: 'Missing or invalid task id' })
+    };
+  }
+
   const user = event.requestContext.authorizer.principalId;
   const id = event.pathParameters.id;
 

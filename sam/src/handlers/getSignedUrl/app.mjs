@@ -7,21 +7,49 @@ const bucket = process.env.S3_BUCKET;
 
 export const handler = async (event) => {
   console.info(event);
+
+  if (!event.requestContext || !event.requestContext.authorizer || !event.requestContext.authorizer.principalId) {
+    return {
+      statusCode: 401,
+      headers: { 'Access-Control-Allow-Origin': '*' },
+      body: JSON.stringify({ message: 'Missing user context' })
+    };
+  }
+
+  if (!event.queryStringParameters) {
+    return {
+      statusCode: 400,
+      headers: { 'Access-Control-Allow-Origin': '*' },
+      body: JSON.stringify({ message: 'Missing query string parameters' })
+    };
+  }
+
+  if (!event.queryStringParameters.filename || event.queryStringParameters.filename.trim() === '') {
+    return {
+      statusCode: 400,
+      headers: { 'Access-Control-Allow-Origin': '*' },
+      body: JSON.stringify({ message: 'Missing or empty filename parameter' })
+    };
+  }
+
+  if (!event.queryStringParameters.filetype || event.queryStringParameters.filetype.trim() === '') {
+    return {
+      statusCode: 400,
+      headers: { 'Access-Control-Allow-Origin': '*' },
+      body: JSON.stringify({ message: 'Missing or empty filetype parameter' })
+    };
+  }
+
+  if (!event.queryStringParameters.taskId || event.queryStringParameters.taskId.trim() === '') {
+    return {
+      statusCode: 400,
+      headers: { 'Access-Control-Allow-Origin': '*' },
+      body: JSON.stringify({ message: 'Missing or empty taskId parameter' })
+    };
+  }
+
   const client = new S3Client();
   const user = event.requestContext.authorizer.principalId;
-
-  if (!event.queryStringParameters.filename) {
-    throw new Error('Parameter missing: filename');
-  }
-
-  if (!event.queryStringParameters.filetype) {
-    throw new Error('Parameter missing: filetype');
-  }
-
-  if (!event.queryStringParameters.taskId) {
-    throw new Error('Parameter missing: taskId');
-  }
-
   const filename = uuidv4() + path.extname(event.queryStringParameters.filename);
   const filetype = event.queryStringParameters.filetype;
   const taskId = event.queryStringParameters.taskId;
