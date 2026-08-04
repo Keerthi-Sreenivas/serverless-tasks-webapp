@@ -1,0 +1,24 @@
+{
+  "project_type": "AWS SAM serverless application with Lambda handlers (Node.js ES modules .mjs)",
+  "language": "JavaScript (ES modules, .mjs)",
+  "build_system": "npm with per-handler package.json files; top-level sam/package.json has jest for tests",
+  "test_framework": "Jest (configured in sam/package.json devDependencies)",
+  "build_command": "cd /projects/sandbox/serverless-tasks-webapp/sam && npm install && npm test",
+  "test_command": "cd /projects/sandbox/serverless-tasks-webapp/sam && npm test",
+  "verification_instructions": "Run npm test from the sam/ directory to execute Jest tests",
+  "snapshot_or_generated_files": null,
+  "setup_instructions": "cd /projects/sandbox/serverless-tasks-webapp/sam && npm install",
+  "environment_constraints": "Node.js v22.23.2 available. Each handler has its own directory with package.json and app.mjs. AWS SDK clients are used for DynamoDB and S3. Handlers use ES module syntax (export const handler).",
+  "contribution_requirements": "Ensure local tests pass. Focus on specific changes.",
+  "key_patterns": "Each handler exports 'handler' async function taking an event. Returns object with statusCode, headers (Access-Control-Allow-Origin: *), and body (JSON stringified). User identity comes from event.requestContext.authorizer.principalId. Path params from event.pathParameters. Query params from event.queryStringParameters. Request body from JSON.parse(event.body).",
+  "relevant_files": [
+    "sam/src/handlers/getTasks/app.mjs",
+    "sam/src/handlers/getTaskById/app.mjs",
+    "sam/src/handlers/deleteTask/app.mjs",
+    "sam/src/handlers/getSignedUrl/app.mjs",
+    "sam/src/handlers/getToken/app.mjs",
+    "sam/src/handlers/createTask/app.mjs",
+    "sam/package.json"
+  ],
+  "directory_structure": "sam/ - SAM application root with template.yaml and package.json. sam/src/handlers/ - one directory per Lambda handler, each with app.mjs and package.json. sam/src/auth/ - Lambda authorizer (placeholder). webapp/ - Vue.js frontend."
+}

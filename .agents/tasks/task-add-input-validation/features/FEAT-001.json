@@ -1,0 +1,37 @@
+{
+  "id": "FEAT-001",
+  "type": "feat",
+  "description": "Add input validation to all Lambda API handlers, returning proper 4xx error responses for malformed requests, and write comprehensive unit tests for all validation rules using Jest",
+  "status": "completed",
+  "steps": [
+    "Step 1: Update sam/package.json to add jest configuration for ES modules (.mjs files). Add jest config with transform settings for ES modules, and update the test script. Add any needed devDependencies like @jest/globals or babel-jest if needed for ESM support.",
+    "Step 2: Add input validation to sam/src/handlers/getToken/app.mjs - validate that event.body exists and is valid JSON, that body.username exists and is a non-empty string. Return 400 with JSON error body {message: '...'} if validation fails.",
+    "Step 3: Add input validation to sam/src/handlers/getTasks/app.mjs - validate that event.requestContext and event.requestContext.authorizer and event.requestContext.authorizer.principalId exist. Return 401 with JSON error body if user context is missing.",
+    "Step 4: Add input validation to sam/src/handlers/getTaskById/app.mjs - validate that user context exists (same as getTasks) and that event.pathParameters and event.pathParameters.id exist and id is non-empty. Return 401 for missing user, 400 for missing/invalid id.",
+    "Step 5: Add input validation to sam/src/handlers/deleteTask/app.mjs - same validation as getTaskById: user context and pathParameters.id required. Return 401 for missing user, 400 for missing/invalid id.",
+    "Step 6: Fix input validation in sam/src/handlers/getSignedUrl/app.mjs - replace the current 'throw new Error(...)' pattern with proper 4xx responses. Validate user context (401), validate queryStringParameters exists (400), validate filename, filetype, and taskId are present and non-empty (400). Return JSON error body for each case.",
+    "Step 7: Implement sam/src/handlers/createTask/app.mjs - add a basic createTask handler that validates: user context exists (401), event.body exists and is valid JSON (400), body has required 'title' field as non-empty string (400). Use DynamoDB PutCommand to store the task (user, id, title, description, createdAt). Return 201 on success with the created task.",
+    "Step 8: Create sam/__tests__/handlers/getToken.test.mjs - test all validation paths: missing body returns 400, invalid JSON body returns 400, missing username returns 400, empty username returns 400, valid request returns 200.",
+    "Step 9: Create sam/__tests__/handlers/getTasks.test.mjs - test validation paths: missing requestContext returns 401, missing authorizer returns 401, missing principalId returns 401. Mock DynamoDB for success case returning 200.",
+    "Step 10: Create sam/__tests__/handlers/getTaskById.test.mjs - test: missing user returns 401, missing pathParameters returns 400, missing id returns 400, empty id returns 400. Mock DynamoDB for success case.",
+    "Step 11: Create sam/__tests__/handlers/deleteTask.test.mjs - test: missing user returns 401, missing pathParameters returns 400, missing id returns 400, empty id returns 400. Mock DynamoDB for success case.",
+    "Step 12: Create sam/__tests__/handlers/getSignedUrl.test.mjs - test: missing user returns 401, missing queryStringParameters returns 400, missing filename returns 400, missing filetype returns 400, missing taskId returns 400. Mock S3 for success case.",
+    "Step 13: Create sam/__tests__/handlers/createTask.test.mjs - test: missing user returns 401, missing body returns 400, invalid JSON body returns 400, missing title returns 400, empty title returns 400. Mock DynamoDB for success case returning 201.",
+    "Step 14: Run npm test from sam/ to verify all tests pass. Fix any issues."
+  ],
+  "acceptance_criteria": [
+    "All handlers validate required inputs and return appropriate 4xx status codes (400 for bad input, 401 for missing auth context)",
+    "All error responses have JSON body with a 'message' field describing the error",
+    "All error responses include Access-Control-Allow-Origin: * header for CORS",
+    "getSignedUrl no longer throws unhandled errors but returns proper 4xx responses",
+    "createTask handler is implemented with validation and DynamoDB persistence",
+    "Jest test suite exists at sam/__tests__/handlers/ with tests for each handler",
+    "Each validation rule has at least one dedicated test case",
+    "All tests pass when running npm test from the sam/ directory"
+  ],
+  "verification": [
+    "Run 'cd /projects/sandbox/serverless-tasks-webapp/sam && npm install && npm test' and confirm all tests pass with no failures"
+  ],
+  "blocked_reason": null,
+  "findings": "Jest v29 used instead of v26 for proper ESM support with unstable_mockModule. Added @aws-sdk/client-dynamodb, @aws-sdk/lib-dynamodb, @aws-sdk/client-s3, @aws-sdk/s3-request-presigner, njwt, and uuid as devDependencies at root sam/ level so Jest can resolve modules for mocking. jest-haste-map shows 'Haste module naming collision' warnings due to multiple package.json files with name 'tasks-api' but this does not affect test execution. NODE_OPTIONS env var in workspace preloads a proxy-bootstrap script that must be unset before running npm commands."
+}
