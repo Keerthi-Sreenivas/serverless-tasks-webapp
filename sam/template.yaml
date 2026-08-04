@@ -28,6 +28,27 @@ Resources:
       CodeUri: src/auth
       Handler: app.handler
 
+  CreateTaskFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: src/handlers/createTask
+      Handler: app.handler
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref TasksTable
+      Environment:
+        Variables:
+          TASKS_TABLE: !Ref TasksTable
+      Events:
+        CreateTaskFunctionApi:
+          Type: Api
+          Properties:
+            RestApiId: !Ref TasksApi
+            Path: /tasks
+            Method: POST
+            Auth:
+              Authorizer: MyLambdaTokenAuthorizer
+
   GetTasksFunction:
     Type: AWS::Serverless::Function
     Properties:
@@ -127,6 +148,24 @@ Resources:
             Method: GET
             Auth:
               Authorizer: MyLambdaTokenAuthorizer
+
+  TasksTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      # Only key attributes are declared here. DynamoDB is schemaless for
+      # non-key attributes, so task fields such as title, body and dueDate
+      # are stored on each item without needing a table-level definition.
+      AttributeDefinitions:
+        - AttributeName: user
+          AttributeType: S
+        - AttributeName: id
+          AttributeType: S
+      KeySchema:
+        - AttributeName: user
+          KeyType: HASH
+        - AttributeName: id
+          KeyType: RANGE
 
   UploadsBucket:
     Type: AWS::S3::Bucket
